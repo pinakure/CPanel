@@ -1,0 +1,30 @@
+networks:
+  proxy_sql-network:
+    external: true
+  proxy_primary-network:
+    external: true
+
+services:
+  cpanel-service:
+    build: /src/cpanel/web
+    container_name: cpanel
+    hostname: cpanel
+    networks:
+      - proxy_sql-network
+      - proxy_primary-network
+    volumes:
+      - /src/cpanel/web:/src/cpanel/
+      - /static/cpanel:/static/cpanel
+      - /media/cpanel:/media/cpanel
+      - /var/log:/var/log
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      SITE_NAME: ${SITE_NAME}
+      SITE_HOST: ${SITE_HOST}
+      DB_HOST: ${DB_HOST}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      KC_SECRET: ${KC_SECRET}
+      DJANGO_SECRET: ${DJANGO_SECRET}
+    restart: unless-stopped
